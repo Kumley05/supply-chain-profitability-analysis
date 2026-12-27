@@ -1,0 +1,8 @@
+# Keep the supplied source file private; publish only the sanitized derivative.
+/dataset/APL_Logistics.csv
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.ipynb_checkpoints/

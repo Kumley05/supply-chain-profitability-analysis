@@ -1,0 +1,28 @@
+{
+  "target": "Order Profit Per Order < 0",
+  "population": "COMPLETE order lines",
+  "split": "stratified four-fold group split by pseudonymous customer (one fold)",
+  "customer_overlap": 0,
+  "features": [
+    "Sales",
+    "Order Item Discount",
+    "Order Item Discount Rate",
+    "Order Item Product Price",
+    "Order Item Quantity",
+    "Category Name",
+    "Product Name",
+    "Customer Segment",
+    "Market",
+    "Order Region",
+    "Shipping Mode"
+  ],
+  "train_rows": 44586,
+  "test_rows": 14905,
+  "test_loss_rate": 0.1838980207983898,
+  "accuracy": 0.4866152297886615,
+  "precision": 0.18905913638090413,
+  "recall": 0.5446917183509667,
+  "f1": 0.2806918593720624,
+  "roc_auc": 0.5120704290541729,
+  "average_precision": 0.18851754647165023
+}
