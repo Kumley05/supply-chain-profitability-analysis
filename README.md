@@ -8,6 +8,8 @@ data can identify loss-making order lines.
 > **Open the dashboard:** [Customer, Product, and Profitability Dashboard](https://supply-chain-profitability-analysis-ofpbsf9jvwnh46ehvzq7jj.streamlit.app)
 >
 > **Source code and notebooks:** [GitHub repository](https://github.com/Kumley05/supply-chain-profitability-analysis)
+>
+> **Research paper:** [PDF](docs/research_paper.pdf) · **Executive summary:** [PDF](docs/executive_summary.pdf)
 
 ## Why this project
 
