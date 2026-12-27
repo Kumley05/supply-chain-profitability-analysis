@@ -1,0 +1,28 @@
+{
+  "target": "Late_delivery_risk = 1",
+  "population": "all order lines",
+  "split": "mean of stratified four-fold group split by pseudonymous customer",
+  "features": [
+    "Sales",
+    "Order Item Discount",
+    "Order Item Discount Rate",
+    "Order Item Product Price",
+    "Order Item Quantity",
+    "Category Name",
+    "Product Name",
+    "Customer Segment",
+    "Market",
+    "Order Region",
+    "Shipping Mode",
+    "Type"
+  ],
+  "rows": 180519,
+  "late_rate": 0.5482913155955883,
+  "roc_auc": 0.7370433263431391,
+  "average_precision": 0.8129439047912912,
+  "accuracy": 0.6952054734459082,
+  "precision": 0.84802148229813,
+  "recall": 0.5409992245769021,
+  "majority_accuracy": 0.5482671610041558,
+  "shipping_mode_only_roc_auc": 0.7281109308466414
+}

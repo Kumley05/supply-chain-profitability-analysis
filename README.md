@@ -29,17 +29,26 @@ prices, approve discounts, or make customer decisions.
 ## How to use the dashboard
 
 1. Open the [deployed Streamlit dashboard](https://supply-chain-profitability-analysis-ofpbsf9jvwnh46ehvzq7jj.streamlit.app).
-2. Use the sidebar to choose order statuses and customer segments. The initial
-   view focuses on `COMPLETE` orders and all segments.
-3. Review the top-line counts and financial measures, then explore the tabs:
-   - **Customer value** ranks pseudonymous customer profiles and compares their
-     sales with recorded profit.
-   - **Product profitability** compares product sales, profit, margins, and
-     discount exposure.
-   - **Discount impact** compares profit and loss-making-line rates across
-     discount-rate bands.
-   - **ML diagnostic** reports how well the experimental model performed on
-     held-out customers.
+2. Use the sidebar to filter by order status, customer segment, market, region,
+   category, product, and discount rate. The initial view shows `COMPLETE` orders
+   and everything else.
+3. Review the KPIs at the top, then explore the tabs:
+   - **Overview** shows margin trends by discount rate and order value, profit
+     concentration, and the data validation checks.
+   - **Customer value** ranks the best and worst pseudonymous customer profiles,
+     groups customers into value tiers, and compares segments.
+   - **Products & categories** compares products, lists high-revenue but
+     low-margin products, and shows a category-by-market margin heatmap.
+   - **Discount impact** compares discount bands and lines with and without a
+     discount, and includes a what-if discount cap.
+   - **Markets & regions** compares profit and margin by market, region, and
+     country.
+   - **Findings** summarizes the main results and recommended next steps.
+   - **Loss model** reports how well the experimental model performed on
+     held-out customers, compares it with other models, and explains the low
+     score.
+   - **Late delivery model** reports a second model that predicts late-delivery
+     risk before shipping.
 4. Use the tables and charts to identify areas that may deserve follow-up
    analysis. A pattern in this dataset is a lead to investigate, not proof of
    its cause.
@@ -56,6 +65,13 @@ show trends over time.
 - **Profit margin:** total recorded profit divided by net sales.
 - **Loss-making-line rate:** the share of order lines with recorded profit
   below zero.
+- **Customer Value Index:** total profit divided by the number of customers.
+- **Category Margin:** the simple average of the category profit margins.
+- **Discount Impact Ratio:** the share of margin missing on discounted lines,
+  `(margin without discount - margin with discount) / margin without discount`.
+  It is a comparison and does not prove that discounts caused the difference.
+- **What-if discount cap:** assumes costs stay fixed, so each dollar of discount
+  removed becomes profit, less the share of affected sales you expect to lose.
 - **Discount rate:** the supplied rate, grouped into 0–5%, 5–10%, 10–15%,
   15–20%, and 20–25% bands.
 
@@ -90,11 +106,26 @@ test set. This is near no-skill performance. The dashboard therefore shows
 this as an **educational diagnostic**, not a reliable loss predictor or a
 pricing recommendation.
 
+Random forest and gradient boosting were also tested on the same customer-grouped
+folds. Every model stayed between 0.49 and 0.51 ROC AUC, so the limit is the data
+rather than the algorithm. Adding the profit ratio raises the score to about 1.00,
+but that is data leakage because the ratio is calculated from the profit itself.
+See `reports/model_comparison.json`.
+
 To build a useful business predictor, the next steps would be to add validated
 cost information (such as fulfillment and service costs), agree on the
 business cost of missed loss lines versus unnecessary alerts, and test on
 future-period data. Discount comparisons in this project are descriptive;
 they do not establish causation.
+
+## Late delivery model
+
+A second logistic regression predicts `Late_delivery_risk` for all 180,519 order
+lines, using the same fields plus payment type. Averaged over four
+customer-grouped folds, its ROC AUC is 0.737 and its accuracy is 69.5%, versus
+54.8% for always predicting "late". Shipping mode alone reaches 0.728, so it
+drives most of the result. Actual shipping days and delivery status are excluded
+because they are only known after delivery.
 
 ## Run it locally
 
@@ -106,6 +137,8 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 python -m src.sanitize_dataset
 python -m src.train_model
+python -m src.compare_models
+python -m src.train_late_delivery
 streamlit run dashboard/app.py
 ```
 
@@ -160,9 +193,11 @@ project's results.
 | `src/analysis.py` | Customer, product, KPI, and discount summaries |
 | `src/sanitize_dataset.py` | Creation of the privacy-filtered dataset |
 | `src/train_model.py` | Model training and held-out evaluation |
-| `src/predict.py` | Helper for scoring feature rows with the trained model |
+| `src/compare_models.py` | Loss-model comparison and leakage example |
+| `src/train_late_delivery.py` | Late delivery model training and evaluation |
+| `src/predict.py` | Helpers for scoring feature rows with the trained models |
 | `notebooks/` | Reproducible analysis and ML learning notebooks |
-| `reports/model_evaluation.json` | Saved evaluation metrics |
+| `reports/` | Saved evaluation metrics for the loss model, comparison, and late delivery model |
 | `requirements.txt` | Python package dependencies |
 
 ## Research, attribution, and limits

@@ -31,7 +31,7 @@ from src.preprocessing import (
 )
 
 
-def build_pipeline() -> Pipeline:
+def build_pipeline(categorical_features=CATEGORICAL_FEATURES) -> Pipeline:
     """Build a regularized logistic model with train-fitted preprocessing."""
     preprocess = ColumnTransformer(
         transformers=[
@@ -39,7 +39,7 @@ def build_pipeline() -> Pipeline:
             (
                 "categorical",
                 OneHotEncoder(handle_unknown="ignore", min_frequency=10),
-                CATEGORICAL_FEATURES,
+                categorical_features,
             ),
         ],
         remainder="drop",
@@ -116,4 +116,4 @@ def train_model(data_path=SANITIZED_DATA_PATH) -> dict:
 
 
 if __name__ == "__main__":
-    print(json.dumps(train_model(), indent=2))
+    print(json.dumps(train_model(), indent=2))

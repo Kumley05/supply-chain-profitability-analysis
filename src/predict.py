@@ -3,14 +3,14 @@
 import joblib
 import pandas as pd
 
-from src.preprocessing import FEATURE_COLUMNS, MODEL_PATH
+from src.preprocessing import FEATURE_COLUMNS, LATE_FEATURE_COLUMNS, LATE_MODEL_PATH, MODEL_PATH
 
 
-def load_model(path=MODEL_PATH):
+def load_model(path=MODEL_PATH, train_command="python -m src.train_model"):
     if not path.is_file():
         raise FileNotFoundError(
             f"Trained model not found at {path}. "
-            "Run `python -m src.train_model` first."
+            f"Run `{train_command}` first."
         )
     artifact = joblib.load(path)
     if not isinstance(artifact, dict) or "pipeline" not in artifact:
@@ -32,5 +32,23 @@ def predict_loss_risk(frame: pd.DataFrame, artifact=None) -> pd.DataFrame:
             "loss_probability": probabilities,
             "high_loss_risk": probabilities >= threshold,
         },
+        index=frame.index,
+    )
+
+
+def predict_late_risk(frame: pd.DataFrame, artifact=None) -> pd.DataFrame:
+    """Return a late-delivery score and flag for each order line before shipping."""
+    model = (
+        artifact
+        if artifact is not None
+        else load_model(LATE_MODEL_PATH, "python -m src.train_late_delivery")
+    )
+    missing = sorted(set(LATE_FEATURE_COLUMNS).difference(frame.columns))
+    if missing:
+        raise ValueError(f"Missing prediction features: {', '.join(missing)}")
+
+    scores = model["pipeline"].predict_proba(frame[LATE_FEATURE_COLUMNS])[:, 1]
+    return pd.DataFrame(
+        {"late_score": scores, "high_late_risk": scores >= model["threshold"]},
         index=frame.index,
     )

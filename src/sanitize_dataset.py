@@ -23,6 +23,9 @@ RAW_COLUMNS = [
     "Market",
     "Order Region",
     "Shipping Mode",
+    "Type",
+    "Late_delivery_risk",
+    "Order Country",
 ]
 
 
